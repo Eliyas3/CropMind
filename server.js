@@ -594,10 +594,13 @@ app.use("/api", require("./routes/agriConnectRoutes"));
 // Mount CropMind Disease Detection AI Routes
 app.use("/api", require("./routes/diseaseRoutes"));
 
+const { startXiaoZhiMcp } = require("./routes/xiaozhiMcp");
+
 // Start server with automatic port fallback if port is in use
 function startServer(port) {
     server.listen(port, '0.0.0.0', () => {
         console.log(`🌾 Server running → http://localhost:${port}`);
+        startXiaoZhiMcp(port);
     }).on('error', (err) => {
         if (err.code === 'EADDRINUSE' && !process.env.PORT) {
             console.log(`⚠️ Port ${port} is in use, trying port ${port + 1}...`);
