@@ -31,6 +31,7 @@ const upload = multer({
 });
 
 const AI_BASE_URL = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:5001').replace(/\/+$/, '');
+const IS_GRADIO_SPACE = AI_BASE_URL.includes('.hf.space');
 const AI_TIMEOUT_MS = 60000;
 
 let latestDiseaseScan = null;
@@ -43,8 +44,42 @@ function getHttpClient(urlObj) {
   return urlObj.protocol === 'https:' ? https : http;
 }
 
+/** Call a Hugging Face Gradio Space via /gradio_api/upload + /gradio_api/call/predict */
+async function callGradioSpace(imageBuffer, originalname, mimetype) {
+  const form = new FormData();
+  form.append('files', imageBuffer, { filename: originalname, contentType: mimetype });
+
+  const uploadRes = await fetch(`${AI_BASE_URL}/gradio_api/upload`, {
+    method: 'POST',
+    body: form.getBuffer(),
+    headers: form.getHeaders()
+  });
+  if (!uploadRes.ok) throw new Error(`Gradio upload failed (${uploadRes.status})`);
+  const uploadedPaths = await uploadRes.json();
+  const filePath = uploadedPaths[0];
+
+  const callRes = await fetch(`${AI_BASE_URL}/gradio_api/call/predict`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data: [{ path: filePath, meta: { _type: 'gradio.FileData' } }] })
+  });
+  if (!callRes.ok) throw new Error(`Gradio call failed (${callRes.status})`);
+  const { event_id } = await callRes.json();
+
+  const sseRes = await fetch(`${AI_BASE_URL}/gradio_api/call/predict/${event_id}`);
+  const sseText = await sseRes.text();
+  const dataLine = sseText.split('\n').reverse().find(l => l.startsWith('data: '));
+  if (!dataLine) throw new Error('No prediction data returned from Gradio Space');
+  const parsed = JSON.parse(dataLine.slice(6));
+  const result = Array.isArray(parsed) ? parsed[0] : parsed;
+  return { status: 200, body: result };
+}
+
 /** Forward a Buffer to the Python AI service via multipart/form-data */
 function callAiService(endpoint, imageBuffer, originalname, mimetype) {
+  if (IS_GRADIO_SPACE) {
+    return callGradioSpace(imageBuffer, originalname, mimetype);
+  }
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append('image', imageBuffer, { filename: originalname, contentType: mimetype });
@@ -96,13 +131,32 @@ function proxyGet(endpoint, res, fallbackErrorStatus = 503) {
 }
 
 /** GET /api/disease/health  – check if the AI service is reachable */
-router.get('/disease/health', (req, res) => proxyGet('/health', res));
+router.get('/disease/health', (req, res) => {
+  if (IS_GRADIO_SPACE) {
+    return fetch(`${AI_BASE_URL}/gradio_api/info`)
+      .then(r => res.json({ status: r.ok ? 'ok' : 'offline', device: 'ZeroGPU', num_classes: 13, model_error: null }))
+      .catch(err => res.status(503).json({ status: 'offline', error: err.message }));
+  }
+  proxyGet('/health', res);
+});
 
 /** GET /api/disease/classes  – list all supported disease classes */
 router.get('/disease/classes', (req, res) => proxyGet('/classes', res));
 
 /** GET /api/disease/metrics  – model metadata and accuracy note */
-router.get('/disease/metrics', (req, res) => proxyGet('/metrics', res));
+router.get('/disease/metrics', (req, res) => {
+  if (IS_GRADIO_SPACE) {
+    return res.json({
+      success: true,
+      architecture: 'Swin Transformer – swin_base_patch4_window7_224',
+      num_classes: 13,
+      target_accuracy_pct: 75.23,
+      device: 'ZeroGPU (Hugging Face)',
+      note: 'target_accuracy reflects the checkpoint metadata, not an independently measured test-set evaluation.'
+    });
+  }
+  proxyGet('/metrics', res);
+});
 
 /** POST /api/disease/predict  – classify a plant leaf image */
 router.post('/disease/predict', upload.single('image'), async (req, res) => {
