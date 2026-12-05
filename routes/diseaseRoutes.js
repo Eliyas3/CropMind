@@ -6,6 +6,8 @@
 const express = require('express');
 const router = express.Router();
 const http = require('http');
+const https = require('https');
+const { URL } = require('url');
 const FormData = require('form-data');
 const multer = require('multer');
 const path = require('path');
@@ -28,13 +30,20 @@ const upload = multer({
   }
 });
 
-const AI_HOST = '127.0.0.1';
-const AI_PORT = 5001;
-const AI_TIMEOUT_MS = 30000;
+const AI_BASE_URL = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:5001').replace(/\/+$/, '');
+const AI_TIMEOUT_MS = 60000;
 
 let latestDiseaseScan = null;
 
-/** Forward a Buffer to the Python Flask service via multipart/form-data */
+function getAiUrl(endpoint) {
+  return new URL(`${AI_BASE_URL}${endpoint}`);
+}
+
+function getHttpClient(urlObj) {
+  return urlObj.protocol === 'https:' ? https : http;
+}
+
+/** Forward a Buffer to the Python AI service via multipart/form-data */
 function callAiService(endpoint, imageBuffer, originalname, mimetype) {
   return new Promise((resolve, reject) => {
     const form = new FormData();
@@ -43,10 +52,13 @@ function callAiService(endpoint, imageBuffer, originalname, mimetype) {
     const headers = form.getHeaders();
     headers['Content-Length'] = form.getLengthSync();
 
-    const req = http.request({
-      hostname: AI_HOST,
-      port: AI_PORT,
-      path: endpoint,
+    const urlObj = getAiUrl(endpoint);
+    const client = getHttpClient(urlObj);
+
+    const req = client.request({
+      hostname: urlObj.hostname,
+      port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
+      path: urlObj.pathname + urlObj.search,
       method: 'POST',
       headers,
       timeout: AI_TIMEOUT_MS
@@ -68,47 +80,29 @@ function callAiService(endpoint, imageBuffer, originalname, mimetype) {
   });
 }
 
-/** GET /api/disease/health  – check if the AI service is reachable */
-router.get('/disease/health', (req, res) => {
-  http.get(`http://${AI_HOST}:${AI_PORT}/health`, (aiRes) => {
+function proxyGet(endpoint, res, fallbackErrorStatus = 503) {
+  const urlObj = getAiUrl(endpoint);
+  const client = getHttpClient(urlObj);
+  client.get(urlObj, { timeout: AI_TIMEOUT_MS }, (aiRes) => {
     let body = '';
     aiRes.on('data', c => body += c);
     aiRes.on('end', () => {
       try { res.json(JSON.parse(body)); }
-      catch { res.status(502).json({ status: 'error', message: 'Bad response from AI service' }); }
+      catch { res.status(502).json({ success: false, status: 'error', message: 'Bad response from AI service' }); }
     });
   }).on('error', (err) => {
-    res.status(503).json({ status: 'offline', message: `AI service unreachable: ${err.message}` });
+    res.status(fallbackErrorStatus).json({ success: false, status: 'offline', error: err.message });
   });
-});
+}
+
+/** GET /api/disease/health  – check if the AI service is reachable */
+router.get('/disease/health', (req, res) => proxyGet('/health', res));
 
 /** GET /api/disease/classes  – list all supported disease classes */
-router.get('/disease/classes', (req, res) => {
-  http.get(`http://${AI_HOST}:${AI_PORT}/classes`, (aiRes) => {
-    let body = '';
-    aiRes.on('data', c => body += c);
-    aiRes.on('end', () => {
-      try { res.json(JSON.parse(body)); }
-      catch { res.status(502).json({ success: false }); }
-    });
-  }).on('error', (err) => {
-    res.status(503).json({ success: false, error: err.message });
-  });
-});
+router.get('/disease/classes', (req, res) => proxyGet('/classes', res));
 
 /** GET /api/disease/metrics  – model metadata and accuracy note */
-router.get('/disease/metrics', (req, res) => {
-  http.get(`http://${AI_HOST}:${AI_PORT}/metrics`, (aiRes) => {
-    let body = '';
-    aiRes.on('data', c => body += c);
-    aiRes.on('end', () => {
-      try { res.json(JSON.parse(body)); }
-      catch { res.status(502).json({ success: false }); }
-    });
-  }).on('error', (err) => {
-    res.status(503).json({ success: false, error: err.message });
-  });
-});
+router.get('/disease/metrics', (req, res) => proxyGet('/metrics', res));
 
 /** POST /api/disease/predict  – classify a plant leaf image */
 router.post('/disease/predict', upload.single('image'), async (req, res) => {
