@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="bowl" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <ellipse cx="300" cy="255" rx="195" ry="75" fill="#78350f" opacity="0.22"/>
+  <ellipse cx="300" cy="220" rx="185" ry="110" fill="url(#bowl)"/>
+  <ellipse cx="300" cy="205" rx="165" ry="92" fill="#292524"/>
+  <!-- Mustard seeds cluster -->
+  <g fill="#1c1917">
+    <circle cx="230" cy="175" r="10"/><circle cx="255" cy="165" r="11"/><circle cx="280" cy="160" r="10"/>
+    <circle cx="305" cy="158" r="11"/><circle cx="330" cy="162" r="10"/><circle cx="355" cy="170" r="11"/>
+    <circle cx="205" cy="195" r="10"/><circle cx="235" cy="192" r="11"/><circle cx="265" cy="186" r="11"/>
+    <circle cx="295" cy="182" r="12"/><circle cx="325" cy="185" r="11"/><circle cx="355" cy="192" r="10"/>
+    <circle cx="385" cy="195" r="10"/><circle cx="195" cy="218" r="10"/><circle cx="225" cy="216" r="11"/>
+    <circle cx="255" cy="210" r="12"/><circle cx="285" cy="206" r="12"/><circle cx="315" cy="208" r="12"/>
+    <circle cx="345" cy="212" r="11"/><circle cx="375" cy="218" r="10"/><circle cx="400" cy="215" r="9"/>
+    <circle cx="215" cy="238" r="10"/><circle cx="245" cy="236" r="11"/><circle cx="275" cy="232" r="12"/>
+    <circle cx="305" cy="230" r="12"/><circle cx="335" cy="234" r="11"/><circle cx="365" cy="238" r="10"/>
+    <circle cx="260" cy="255" r="10"/><circle cx="290" cy="254" r="11"/><circle cx="320" cy="254" r="10"/>
+    <circle cx="348" cy="252" r="9"/>
+  </g>
+  <g fill="#57534e" opacity="0.7">
+    <circle cx="252" cy="162" r="3"/><circle cx="292" cy="179" r="3.5"/><circle cx="322" cy="182" r="3"/>
+    <circle cx="252" cy="207" r="3.5"/><circle cx="282" cy="203" r="3.5"/><circle cx="312" cy="205" r="3.5"/>
+    <circle cx="302" cy="227" r="3.5"/><circle cx="272" cy="229" r="3"/>
+  </g>
+  <!-- Scattered seeds outside -->
+  <circle cx="115" cy="295" r="7" fill="#1c1917"/>
+  <circle cx="135" cy="310" r="6" fill="#292524"/>
+  <circle cx="470" cy="288" r="7" fill="#1c1917"/>
+  <circle cx="490" cy="304" r="6" fill="#292524"/>
+  <text x="300" y="362" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#78350f">Black Mustard Seed (Sarson)</text>
+</svg>

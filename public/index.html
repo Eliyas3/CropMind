@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CropMind � AI-Powered Smart Agriculture Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="agriconnect.css">
+  <style>
+    /* IoT Monitoring Original Glassmorphism & Neon styles embedded safely */
+    .iot-container {
+      background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.88)), url('greenhouse-bg.png') center/cover fixed;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      color: #ffffff;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .iot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: rgba(15, 20, 25, 0.7);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    .iot-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #81c784;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: rgba(15, 20, 25, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 18px;
+      padding: 22px;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: #00e5ff;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(76, 175, 80, 0.15);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #81c784;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card h3 {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: rgba(15, 20, 25, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #81c784;
+    }
+
+    .reco-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .reco-label {
+      display: block;
+      font-size: 11px;
+      color: #00e5ff;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .reco-value {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #ffffff;
+    }
+
+    .forecast-table-container table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+    }
+
+    .forecast-table-container th {
+      text-align: left;
+      padding: 8px 12px;
+      color: #94a3b8;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .forecast-table-container td {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .chart-panel {
+      background: rgba(15, 20, 25, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .chart-panel h2 {
+      font-size: 18px;
+      color: #81c784;
+      margin-bottom: 16px;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 340px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .middle-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Main Website Header & Navigation -->
+  <header class="main-header">
+    <div class="nav-container">
+      <div class="brand-wrapper" data-view="home">
+        <div class="brand-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="brand-text">
+          <h1>CropMind</h1>
+          <p>AI-Powered Smart Agriculture Platform</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="nav-menu" id="nav-menu">
+        <li class="nav-item">
+          <a class="nav-link active" data-view="home"><i class="fas fa-home"></i> Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-view="ai-crop-advisory"><i class="fas fa-brain"></i> AI Advisory</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-view="disease-detection"><i class="fas fa-microscope"></i> Disease Detection</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-view="iot-monitoring"><i class="fas fa-satellite-dish"></i> IoT Monitoring</a>
+        </li>
+        <!-- My Farm Dropdown -->
+        <li class="nav-item" style="position:relative;">
+          <a class="nav-link" id="my-farm-dropdown-btn" onclick="document.getElementById('my-farm-dropdown').classList.toggle('show')" style="cursor:pointer;"><i class="fas fa-tractor"></i> My Farm <i class="fas fa-chevron-down" style="font-size:10px;"></i></a>
+          <div class="dropdown-menu" id="my-farm-dropdown" style="min-width:180px;">
+            <a class="dropdown-item" data-view="marketplace"><i class="fas fa-store" style="color:var(--primary);"></i> Marketplace</a>
+            <a class="dropdown-item" data-view="orders"><i class="fas fa-receipt" style="color:#0284c7;"></i> Orders</a>
+            <a class="dropdown-item" data-view="logistics"><i class="fas fa-truck-moving" style="color:#7c3aed;"></i> Logistics</a>
+            <a class="dropdown-item" data-view="market-prices"><i class="fas fa-chart-line" style="color:#ea580c;"></i> Market Prices</a>
+          </div>
+        </li>
+        <!-- Dropdown for More Modules -->
+        <li class="nav-item">
+          <a class="nav-link"><i class="fas fa-th-large"></i> More <i class="fas fa-chevron-down"
+              style="font-size: 10px;"></i></a>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" data-view="fpo"><i class="fas fa-users" style="color: var(--primary);"></i> FPO
+              Management</a>
+            <a class="dropdown-item" data-view="admin"><i class="fas fa-shield-alt" style="color: #0284c7;"></i> Admin
+              Dashboard</a>
+            <a class="dropdown-item" onclick="openModal('modal-bulk-request')"><i class="fas fa-bullhorn"
+                style="color: var(--accent);"></i> Request Bulk Order</a>
+          </div>
+        </li>
+      </ul>
+
+      <!-- User Header Actions -->
+      <div class="header-actions">
+        <!-- Theme Toggle Button (Light / Dark) -->
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="Switch Dark / Light Mode" aria-label="Toggle Dark or Light Mode">
+          <i class="fas fa-moon" id="theme-toggle-icon"></i>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
+
+        <!-- Sell Your Harvest CTA Button -->
+        <button class="btn-sell-harvest" onclick="triggerSellYourHarvest()">
+          <i class="fas fa-plus-circle"></i> Sell Your Harvest
+        </button>
+
+        <!-- User Profile Pill -->
+        <div class="user-profile-btn" data-view="my-farm">
+          <div id="header-user-avatar">
+            <div class="user-avatar-mini"><i class="fas fa-user"></i></div>
+          </div>
+          <div class="user-info-mini">
+            <div class="user-name-mini" id="header-user-name">User XYZ</div>
+            <div class="user-role-badge" id="header-user-role">FARMER</div>
+          </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button id="logout-btn-header" class="btn-header-logout" title="Sign Out">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+
+        <!-- Mobile Nav Toggle -->
+        <button class="mobile-nav-toggle" id="mobile-toggle">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Router Container -->
+  <main class="main-wrapper">
+
+    <!-- ============================================================== -->
+    <!-- VIEW 1: HOME / LANDING PAGE                                    -->
+    <!-- ============================================================== -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-tag">
+            <i class="fas fa-award"></i> Comprehensive Farm-to-Market Agricultural Ecosystem
+          </div>
+          <h1 class="hero-heading">
+            From Farm to Market. <span>One Connected</span> Agriculture Ecosystem.
+          </h1>
+          <p class="hero-subtitle">
+            Empowering farmers, connecting buyers, and simplifying agricultural trade through technology. Direct trade,
+            AI-assisted quality classification, FPO produce pooling, and door-to-door cold-chain logistics.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn-primary" data-view="marketplace">
+              <i class="fas fa-store"></i> Explore Marketplace
+            </button>
+            <button class="btn-outline" onclick="triggerSellYourHarvest()">
+              <i class="fas fa-tractor"></i> Join as Farmer / List Produce
+            </button>
+            <button class="btn-outline" data-view="iot-monitoring">
+              <i class="fas fa-satellite-dish"></i> Live IoT Monitoring
+            </button>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="hero-stat-item">
+              <h3>100%</h3>
+              <p>Direct Farmer Pricing</p>
+            </div>
+            <div class="hero-stat-item">
+              <h3>8-Stage</h3>
+              <p>Transparent Supply Chain</p>
+            </div>
+            <div class="hero-stat-item">
+              <h3>240+</h3>
+              <p>FPO Member Farmers</p>
+            </div>
+            <div class="hero-stat-item">
+              <h3>₹0</h3>
+              <p>Hidden Middleman Cut</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How CropMind Works -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-cogs"></i> How CropMind Works</h2>
+          <p class="section-subtitle">Bridging the gap between agricultural producers and institutional buyers</p>
+        </div>
+      </div>
+
+      <div class="workflow-row">
+        <div class="workflow-step">
+          <div class="step-number">1</div>
+          <h4>AI Crop Health & Harvest</h4>
+          <p>IoT sensors and AI disease detection evaluate crop readiness and grade quality standards at the farm gate.
+          </p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-number">2</div>
+          <h4>List or Pool with FPO</h4>
+          <p>Farmers list lots directly or aggregate bulk quantities with local FPOs to secure institutional volume
+            pricing.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-number">3</div>
+          <h4>Verified Buyer Orders</h4>
+          <p>Wholesale processors, retail chains, and exporters browse verified harvests, compare AGMARKNET rates, and
+            order.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-number">4</div>
+          <h4>Dispatch & Track</h4>
+          <p>Dedicated logistics partners pick up from the farm yard and provide transparent 8-stage live delivery
+            tracking.</p>
+        </div>
+      </div>
+
+      <!-- Why Choose CropMind -->
+      <div class="section-header" style="margin-top: 30px;">
+        <div>
+          <h2 class="section-title"><i class="fas fa-shield-alt"></i> Why Choose CropMind?</h2>
+          <p class="section-subtitle">Built with enterprise-grade reliability, transparency, and agronomic science</p>
+        </div>
+      </div>
+
+      <div class="feature-grid-3">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper" style="background: #e0f2fe; color: #0284c7;">
+            <i class="fas fa-satellite"></i>
+          </div>
+          <h3>IoT & Weather Driven Intelligence</h3>
+          <p>Live soil moisture sensors, ambient DHT11 monitoring, and OpenWeather 5-day predictive rain forecasting.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrapper" style="background: #fef3c7; color: #b45309;">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3>AGMARKNET & eNAM Market Parity</h3>
+          <p>Compare real-world Mandi rates across Azadpur, Karnal, Lasalgaon, and Khanna to ensure fair trade margins.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-wrapper" style="background: #f3e8ff; color: #7e22ce;">
+            <i class="fas fa-truck-fast"></i>
+          </div>
+          <h3>End-to-End Agri Logistics</h3>
+          <p>On-demand mini-trucks, 10-ton freight, and cold-chain reefer vans with transparent per-km transport
+            estimation.</p>
+        </div>
+      </div>
+
+      <!-- Team Contributions Section -->
+      <div class="section-header" style="margin-top: 38px;">
+        <div>
+          <h2 class="section-title"><i class="fas fa-users-cog"></i> Contributions by Team</h2>
+          <p class="section-subtitle">Core engineering, research, and module ownership behind CropMind</p>
+        </div>
+      </div>
+
+      <div class="feature-grid-3 team-contributions-grid" style="margin-bottom: 12px;">
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #dcfce7; color: #166534;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>D. Pavan</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>Research Analysis, ML Algorithms</p>
+        </div>
+
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #e0f2fe; color: #0284c7;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>MD. Eliyas Khan</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>IoT Integration, Website Backend</p>
+        </div>
+
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #fef3c7; color: #b45309;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>G. Ramesh</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>ML Models Training, ML Analytics</p>
+        </div>
+
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #fce7f3; color: #be185d;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>K. Vamshi Krishna</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>Frontend, Data Collection</p>
+        </div>
+
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #ede9fe; color: #6d28d9;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>Vaibhav Sharma</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>Databases, Model Accuracy Analyzer</p>
+        </div>
+
+        <div class="feature-card team-card">
+          <div class="feature-icon-wrapper" style="background: #ffedd5; color: #c2410c;">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3>Vureti Praveen</h3>
+          <p class="team-contrib-label">Contribution</p>
+          <p>Website Marketplace Integration Module, Ecosystem Development</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 2: CROPMIND MARKETPLACE                                   -->
+    <!-- ============================================================== -->
+    <section id="view-marketplace" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-store"></i> CropMind Agricultural Marketplace</h2>
+          <p class="section-subtitle">Direct farm produce, verified quality grades, and transparent volume discounts</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-accent" onclick="openModal('modal-bulk-request')">
+            <i class="fas fa-bullhorn"></i> Request Bulk Quantity
+          </button>
+          <button class="btn-primary" onclick="triggerSellYourHarvest()">
+            <i class="fas fa-plus"></i> List Your Harvest
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls & Filter Bar -->
+      <div class="market-controls">
+        <div class="search-box-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="market-search-input" class="search-input"
+            placeholder="Search by crop name (e.g. Wheat, Basmati Rice, Onion)..."
+            onkeyup="if(event.key==='Enter') loadMarketplaceProducts()">
+        </div>
+
+        <select id="market-category-filter" class="sort-select" onchange="loadMarketplaceProducts()">
+          <option value="All">All Categories</option>
+          <option value="Cereals & Grains">Cereals & Grains</option>
+          <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+          <option value="Oilseeds">Oilseeds</option>
+          <option value="Cash Crops">Cash Crops</option>
+        </select>
+
+        <select id="market-grade-filter" class="sort-select" onchange="loadMarketplaceProducts()">
+          <option value="All">All Grades</option>
+          <option value="Grade A">Grade A</option>
+          <option value="Premium Export">Premium Export</option>
+          <option value="Grade B">Grade B</option>
+        </select>
+
+        <select id="market-farming-filter" class="sort-select" onchange="loadMarketplaceProducts()">
+          <option value="All">All Farming Methods</option>
+          <option value="Organic">Organic Certified</option>
+          <option value="Conventional">Conventional</option>
+          <option value="Natural Farming">Natural Farming</option>
+        </select>
+
+        <select id="market-sort-select" class="sort-select" onchange="loadMarketplaceProducts()">
+          <option value="newest">Sort: Newest Listings</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="quantity_desc">Available Qty: High to Low</option>
+        </select>
+
+        <button class="btn-primary" onclick="loadMarketplaceProducts()">
+          <i class="fas fa-filter"></i> Apply
+        </button>
+      </div>
+
+      <div
+        style="margin-bottom: 16px; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between;">
+        <span id="marketplace-count">Showing verified listings</span>
+        <span><i class="fas fa-shield-alt" style="color: var(--secondary);"></i> All sellers verified with farm location
+          & phone</span>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="marketplace-products-grid" class="products-grid">
+        <!-- Rendered dynamically by agriconnect.js -->
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 3: FARMER DASHBOARD ("MY FARM")                           -->
+    <!-- ============================================================== -->
+    <section id="view-my-farm" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-tractor"></i> My Farm & Produce Inventory</h2>
+          <p class="section-subtitle">Manage harvest listings, fulfill wholesale orders, and track farm revenue</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-add-produce')">
+          <i class="fas fa-plus-circle"></i> Add New Produce
+        </button>
+      </div>
+
+      <!-- Farmer KPI Cards -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fas fa-seedling"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="farmer-kpi-active">--</div>
+            <div class="kpi-label">Active Listings</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i class="fas fa-boxes"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="farmer-kpi-qty">--</div>
+            <div class="kpi-label">Total Produce Stock</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i class="fas fa-shopping-bag"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="farmer-kpi-orders">--</div>
+            <div class="kpi-label">Orders Received</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="fas fa-coins"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="farmer-kpi-revenue">--</div>
+            <div class="kpi-label">Completed Sales Revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produce Listings Table -->
+      <div class="data-table-container" style="margin-bottom: 30px;">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-list"></i> Current
+            Produce Inventory</h3>
+          <button class="btn-secondary" style="font-size: 13px; padding: 6px 12px;" onclick="loadFarmerDashboard()">
+            <i class="fas fa-sync"></i> Refresh
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Crop & Variety</th>
+                <th>Category</th>
+                <th>Available Quantity</th>
+                <th>Listing Price</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="farmer-listings-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading inventory...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Incoming Orders for this Farmer -->
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-inbox"></i> Incoming
+            Buyer Purchase Orders</h3>
+          <span style="font-size: 13px; color: var(--text-muted);">Confirming orders updates inventory
+            automatically</span>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Buyer & Location</th>
+                <th>Crop / Quantity</th>
+                <th>Total Value</th>
+                <th>Status</th>
+                <th>Order Action</th>
+              </tr>
+            </thead>
+            <tbody id="farmer-incoming-orders-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 4: ORDERS & INVOICE MANAGEMENT                            -->
+    <!-- ============================================================== -->
+    <section id="view-orders" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-receipt"></i> Order Management & Live Tracking</h2>
+          <p class="section-subtitle">Track shipment status, download tax invoices, and verify payment settlements</p>
+        </div>
+        <button class="btn-primary" data-view="marketplace">
+          <i class="fas fa-plus"></i> Place New Order
+        </button>
+      </div>
+
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-history"></i> Order
+            History</h3>
+          <button class="btn-secondary" style="font-size: 13px; padding: 6px 12px;" onclick="loadOrdersList()">
+            <i class="fas fa-sync"></i> Refresh
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Produce</th>
+                <th>Quantity</th>
+                <th>Total Amount</th>
+                <th>Delivery Progress</th>
+                <th>Seller / Farmer</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <tr>
+                <td colspan="7" style="text-align: center;">Loading orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 5: LOGISTICS & TRANSPORTATION                             -->
+    <!-- ============================================================== -->
+    <section id="view-logistics" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-truck-moving"></i> Logistics & Farm-to-Market Transportation</h2>
+          <p class="section-subtitle">Fleet dispatching, vehicle assignment, transport price calculator, and tracking
+          </p>
+        </div>
+      </div>
+
+      <!-- Transport Estimator Card -->
+      <div class="ui-card" style="margin-bottom: 28px;">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 14px;">
+          <i class="fas fa-calculator" style="color: var(--primary);"></i> Farm Gate Transport Cost Estimator
+        </h3>
+        <form id="logistics-estimator-form" class="form-row-3" style="align-items: flex-end;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Estimated Distance (km)</label>
+            <input type="number" id="est-distance" class="form-input" value="250" min="10" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Cargo Weight (Tonnes)</label>
+            <input type="number" id="est-weight" class="form-input" value="10" min="1" step="0.5" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Vehicle Type</label>
+            <select id="est-vehicle-type" class="form-select">
+              <option value="Mini Truck (Tata Ace)">Mini Truck (Tata Ace - 1.5 T)</option>
+              <option value="Standard Truck (10 Ton)" selected>Standard Truck (10 Ton)</option>
+              <option value="Heavy Truck (25 Ton)">Heavy Truck (25 Ton)</option>
+              <option value="Refrigerated Van (Cold Chain)">Refrigerated Cold-Chain Van</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn-primary" style="width: 100%; height: 42px;">
+              <i class="fas fa-bolt"></i> Calculate Rate
+            </button>
+          </div>
+        </form>
+
+        <div id="estimator-result"
+          style="display: none; margin-top: 18px; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span style="font-size: 12px; font-weight: 700; color: #166534; text-transform: uppercase;">Estimated
+                Shipping Quote</span>
+              <div id="est-breakdown" style="font-size: 13px; color: #15803d; margin-top: 2px;"></div>
+            </div>
+            <div id="est-total-cost" style="font-size: 26px; font-weight: 900; color: var(--primary);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fleet Grid -->
+      <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 16px;">
+        <i class="fas fa-truck"></i> GreenRoute Transport Partner Fleet
+      </h3>
+      <div id="logistics-fleet-grid" class="products-grid"
+        style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 30px;">
+        <!-- Loaded dynamically -->
+      </div>
+
+      <!-- Consignment Dispatches Table -->
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-route"></i> Active
+            Consignment Dispatches</h3>
+          <span style="font-size: 13px; color: var(--text-muted);">Update 8-stage progress directly from dispatch
+            desk</span>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Produce & Qty</th>
+                <th>Pickup & Destination</th>
+                <th>Assigned Vehicle</th>
+                <th>Current Status</th>
+                <th>Update Progress</th>
+              </tr>
+            </thead>
+            <tbody id="logistics-deliveries-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading consignments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 6: MARKET PRICE INTELLIGENCE                              -->
+    <!-- ============================================================== -->
+    <section id="view-market-prices" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-chart-line"></i> Agricultural Market Price Intelligence</h2>
+          <p class="section-subtitle">Real-world Mandi benchmark data from AGMARKNET & eNAM trading centers</p>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); background: #ffffff; padding: 6px 14px; border-radius: var(--radius-full); border: 1px solid var(--border);">
+          <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Official AGMARKNET Benchmark Rates
+        </div>
+      </div>
+
+      <!-- Quick Crop Filter Bar -->
+      <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+          <span style="font-size: 13px; font-weight: 700; color: var(--text-main);"><i class="fas fa-filter" style="color: var(--primary);"></i> Filter Mandi Feed:</span>
+          
+          <select id="mandi-crop-select" class="sort-select" style="padding: 8px 14px; font-size: 13px;" onchange="filterMarketPrices()">
+            <option value="All">All Crops (10 Commodities)</option>
+            <option value="Tomato">🍅 Tomato (Azadpur &amp; Dindori Mandis)</option>
+            <option value="Wheat">🌾 Wheat (Sharbati &amp; Milling)</option>
+            <option value="Basmati Rice">🍚 Basmati Rice (Karnal APMC)</option>
+            <option value="Onion">🧅 Red Onion (Lasalgaon APMC)</option>
+            <option value="Potato">🥔 Table Potato (Agra APMC)</option>
+            <option value="Maize">🌽 Yellow Maize (Davanagere)</option>
+            <option value="Mustard">🌱 Black Mustard (Alwar)</option>
+            <option value="Cotton">🧵 Shankar-6 Cotton (Rajkot)</option>
+          </select>
+
+          <select id="mandi-state-select" class="sort-select" style="padding: 8px 14px; font-size: 13px;" onchange="filterMarketPrices()">
+            <option value="All">All States</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Gujarat">Gujarat</option>
+          </select>
+        </div>
+
+        <button class="btn-secondary" style="font-size: 13px; padding: 8px 16px;" onclick="loadMarketPrices()">
+          <i class="fas fa-sync-alt"></i> Refresh Rates
+        </button>
+      </div>
+
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-table"></i> Daily Crop-Wise Mandi Benchmark Rates</h3>
+          <span id="market-prices-count-badge" class="badge badge-primary">10 Mandis Active</span>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Crop &amp; Category</th>
+                <th>Trading Mandi / State</th>
+                <th>Min Price</th>
+                <th>Max Price</th>
+                <th>Modal Benchmark</th>
+                <th>Daily Trend</th>
+                <th>Source Feed</th>
+              </tr>
+            </thead>
+            <tbody id="market-prices-table-body">
+              <tr>
+                <td><strong>Tomato (Roma & Hybrid Red)</strong><br><small style="color: var(--text-muted);">Fruits & Vegetables</small></td>
+                <td>Azadpur Mandi<br><small style="color: var(--text-muted);">Delhi</small></td>
+                <td>₹1250</td>
+                <td>₹1700</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹1480</strong></td>
+                <td><i class="fas fa-arrow-down" style="color: #ef4444;"></i> -2.5%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tomato (Local Desi Fresh)</strong><br><small style="color: var(--text-muted);">Fruits & Vegetables</small></td>
+                <td>Dindori APMC<br><small style="color: var(--text-muted);">Maharashtra</small></td>
+                <td>₹1180</td>
+                <td>₹1550</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹1360</strong></td>
+                <td><i class="fas fa-minus" style="color: #64748b;"></i> 0%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">eNAM Trading Portal</span></td>
+              </tr>
+              <tr>
+                <td><strong>Sharbati Wheat (Grade A)</strong><br><small style="color: var(--text-muted);">Cereals & Grains</small></td>
+                <td>Sehore Mandi<br><small style="color: var(--text-muted);">Madhya Pradesh</small></td>
+                <td>₹2550</td>
+                <td>₹3150</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹2820</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +3.1%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Milling Wheat (Lokwan)</strong><br><small style="color: var(--text-muted);">Cereals & Grains</small></td>
+                <td>Khanna Mandi<br><small style="color: var(--text-muted);">Punjab</small></td>
+                <td>₹2420</td>
+                <td>₹2780</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹2620</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +2.4%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Basmati Rice (Pusa 1121)</strong><br><small style="color: var(--text-muted);">Cereals & Grains</small></td>
+                <td>Karnal APMC<br><small style="color: var(--text-muted);">Haryana</small></td>
+                <td>₹4450</td>
+                <td>₹5200</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹4850</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +1.2%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">eNAM Trading Portal</span></td>
+              </tr>
+              <tr>
+                <td><strong>Nashik Red Onion</strong><br><small style="color: var(--text-muted);">Fruits & Vegetables</small></td>
+                <td>Lasalgaon Mandi<br><small style="color: var(--text-muted);">Maharashtra</small></td>
+                <td>₹1650</td>
+                <td>₹2150</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹1920</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +4.2%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Table Potato (Kufri Jyoti)</strong><br><small style="color: var(--text-muted);">Fruits & Vegetables</small></td>
+                <td>Agra Mandi<br><small style="color: var(--text-muted);">Uttar Pradesh</small></td>
+                <td>₹1150</td>
+                <td>₹1480</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹1320</strong></td>
+                <td><i class="fas fa-minus" style="color: #64748b;"></i> +0.5%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Yellow Maize (Hybrid Corn)</strong><br><small style="color: var(--text-muted);">Cereals & Grains</small></td>
+                <td>Davanagere APMC<br><small style="color: var(--text-muted);">Karnataka</small></td>
+                <td>₹1980</td>
+                <td>₹2280</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹2140</strong></td>
+                <td><i class="fas fa-arrow-down" style="color: #ef4444;"></i> -1.2%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">eNAM Trading Portal</span></td>
+              </tr>
+              <tr>
+                <td><strong>Black Mustard Seed</strong><br><small style="color: var(--text-muted);">Oilseeds</small></td>
+                <td>Alwar Mandi<br><small style="color: var(--text-muted);">Rajasthan</small></td>
+                <td>₹5200</td>
+                <td>₹5700</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹5450</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +2.0%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+              <tr>
+                <td><strong>Raw Cotton (Shankar-6)</strong><br><small style="color: var(--text-muted);">Cash Crops</small></td>
+                <td>Rajkot Yard<br><small style="color: var(--text-muted);">Gujarat</small></td>
+                <td>₹6950</td>
+                <td>₹7500</td>
+                <td><strong style="color: var(--primary); font-size: 15px;">₹7220</strong></td>
+                <td><i class="fas fa-arrow-up" style="color: #16a34a;"></i> +1.8%</td>
+                <td><span class="badge badge-info" style="font-size: 10px;">AGMARKNET Official Benchmark</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 7: AI CROP ADVISORY & RECOMMENDATION                      -->
+    <!-- ============================================================== -->
+    <section id="view-ai-crop-advisory" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-brain"></i> AI Crop Advisory Engine</h2>
+          <p class="section-subtitle">Live environmental calculations combined with multi-day predictive weather advice
+          </p>
+        </div>
+        <button class="btn-primary" onclick="triggerSellYourHarvest()">
+          <i class="fas fa-plus"></i> Sell Your Harvest
+        </button>
+      </div>
+
+      <div class="middle-row" style="grid-template-columns: 1fr 1fr;">
+        <div class="ui-card">
+          <h3 style="font-size: 18px; font-weight: 800; color: var(--primary); margin-bottom: 16px;">
+            <i class="fas fa-seedling"></i> Recommended Crops for Current Soil
+          </h3>
+          <div style="background: var(--bg-page); padding: 18px; border-radius: var(--radius-md); margin-bottom: 14px;">
+            <span
+              style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Optimal
+              Crop Selection</span>
+            <div id="advisory-suggested-crop"
+              style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+              Calculating from sensor readings...
+            </div>
+          </div>
+
+          <div style="background: var(--bg-page); padding: 18px; border-radius: var(--radius-md); margin-bottom: 14px;">
+            <span
+              style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Watering &
+              Irrigation Guide</span>
+            <div id="advisory-watering-guide"
+              style="font-size: 14px; color: var(--text-main); margin-top: 4px; line-height: 1.5;">
+              Awaiting sensor data...
+            </div>
+          </div>
+
+          <div style="background: var(--bg-page); padding: 18px; border-radius: var(--radius-md);">
+            <span
+              style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Biological
+              Health Risk</span>
+            <div id="advisory-health-risk"
+              style="font-size: 14px; color: var(--text-main); margin-top: 4px; line-height: 1.5;">
+              Monitoring microclimate...
+            </div>
+          </div>
+        </div>
+
+        <div class="ui-card">
+          <h3 style="font-size: 18px; font-weight: 800; color: var(--primary); margin-bottom: 16px;">
+            <i class="fas fa-lightbulb"></i> Agronomic Advisory Next Steps
+          </h3>
+          <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+            Our algorithm continuously processes live ESP8266 soil sensor feeds, temperature, and ambient humidity
+            against the Lovely Professional University weather forecast station.
+          </p>
+          <div style="border-left: 4px solid var(--secondary); padding-left: 14px; margin-bottom: 20px;">
+            <strong style="color: var(--text-main);">Market Readiness Indicator:</strong>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+              When soil conditions indicate ideal maturation, you can publish your crop directly to the CropMind
+              marketplace with 1 click.
+            </p>
+          </div>
+          <button class="btn-sell-harvest" onclick="triggerSellYourHarvest()"
+            style="width: 100%; justify-content: center; padding: 12px;">
+            <i class="fas fa-store"></i> List Harvested Produce on Marketplace
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 8: AI PLANT DISEASE DETECTION (SWIN TRANSFORMER)          -->
+    <!-- ============================================================== -->
+    <section id="view-disease-detection" class="view-section">
+      <div class="section-header" style="align-items: center;">
+        <div>
+          <h2 class="section-title"><i class="fas fa-microscope"></i> AI Plant Disease Detection</h2>
+          <p class="section-subtitle">Upload a plant leaf image for Swin Transformer classification, top-5 predictions, and agronomic treatment advisory</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="ai-service-status-badge" class="badge badge-warning" style="padding: 6px 12px; font-size: 12px;">
+            <i class="fas fa-circle-notch fa-spin"></i> Checking AI Service...
+          </span>
+        </div>
+      </div>
+
+      <div class="ai-scanner-layout">
+        <!-- Left Column: Image Upload & Preview + Model Info & YOLO Status -->
+        <div class="ui-card">
+          <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 16px;">
+            <i class="fas fa-camera"></i> Leaf Image Upload
+          </h3>
+
+          <!-- Upload Dropzone -->
+          <div class="scanner-dropzone" id="ai-dropzone" onclick="document.getElementById('ai-file-input').click()" style="padding: 28px 16px; position: relative; cursor: pointer;">
+            <input type="file" id="ai-file-input" style="display: none;" accept="image/jpeg,image/png,image/webp,image/*">
+            <div class="scanner-icon" style="font-size: 38px; margin-bottom: 8px;"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h4 style="font-size: 15px; font-weight: 700; color: var(--text-main);">Click or Drag &amp; Drop Leaf Image</h4>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Supports JPG, JPEG, PNG (Max 15MB)</p>
+            <p id="ai-selected-filename" style="font-size: 12px; color: var(--primary); margin-top: 8px; font-weight: 600;"></p>
+          </div>
+
+          <!-- Uploaded Image Preview -->
+          <div id="ai-leaf-canvas-wrapper" style="display: none; position: relative; margin-top: 16px; border-radius: var(--radius-md); overflow: hidden; background: #0f172a; border: 2px solid var(--primary);">
+            <div style="position: absolute; top: 10px; left: 10px; z-index: 10; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">
+              <i class="fas fa-image" style="color: #22c55e;"></i> Uploaded Leaf Image
+            </div>
+            <div id="ai-leaf-display-container" style="position: relative; width: 100%; min-height: 240px; display: flex; align-items: center; justify-content: center;">
+              <img id="ai-analyzed-leaf-img" style="max-width: 100%; max-height: 320px; object-fit: contain; display: block;" alt="Uploaded Plant Leaf">
+            </div>
+          </div>
+
+          <button id="ai-run-scan-btn" class="btn-primary" style="width: 100%; margin-top: 16px; justify-content: center; height: 46px;" disabled>
+            <i class="fas fa-microscope"></i> Run AI Disease Classification
+          </button>
+
+          <!-- Model Architecture & Metrics Card -->
+          <div id="ai-model-info-card" style="margin-top: 16px; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <strong style="font-size: 13px; color: var(--text-main);"><i class="fas fa-brain" style="color: var(--primary);"></i> Active Model Info</strong>
+            </div>
+            <div id="ai-model-details-body" style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+              <div><strong>Architecture:</strong> <span id="ai-model-arch">swin_base_patch4_window7_224</span></div>
+              <div><strong>Checkpoint Target Accuracy:</strong> <span id="ai-model-acc">75.23%</span></div>
+              <div id="ai-model-note" style="font-size: 11px; margin-top: 4px; color: var(--text-muted); font-style: italic;">
+                Target accuracy from training checkpoint metadata (not an independently re-evaluated test benchmark).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Diagnostic Results & Advisory -->
+        <div class="ui-card">
+          <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 16px;">
+            <i class="fas fa-clipboard-check"></i> AI Classification Results &amp; Advisory
+          </h3>
+
+          <!-- Loading Spinner -->
+          <div id="ai-loading-indicator" style="display: none; text-align: center; padding: 50px 20px;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 36px; color: var(--primary); margin-bottom: 14px;"></i>
+            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-main);">Running Swin Transformer Inference...</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Analyzing leaf image across 13 trained plant disease classes.</p>
+          </div>
+
+          <!-- Offline / Error Box -->
+          <div id="ai-error-box" style="display: none; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <i class="fas fa-plug" style="color: #dc2626; font-size: 18px;"></i>
+              <strong style="color: #991b1b; font-size: 15px;" id="ai-error-title">AI Service Offline</strong>
+            </div>
+            <p id="ai-error-message" style="font-size: 13px; color: #7f1d1d; line-height: 1.5; margin-bottom: 10px;"></p>
+            <code style="display: block; background: #fee2e2; color: #7f1d1d; padding: 8px 12px; border-radius: 6px; font-size: 12px;">
+              python ai_service/inference.py
+            </code>
+          </div>
+
+          <!-- Results Container -->
+          <div id="ai-diagnosis-result-box" style="display: none;">
+            <!-- Low Confidence / Unsupported Crop Warning -->
+            <div id="ai-low-confidence-warning" style="display: none; background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #991b1b;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong style="font-size: 13px;">Low Confidence / Possible Unsupported Crop</strong>
+              </div>
+              <p id="ai-low-confidence-text" style="font-size: 12px; color: #7f1d1d; margin: 0; line-height: 1.5;"></p>
+            </div>
+
+            <!-- Primary Prediction Card -->
+            <div class="health-score-gauge" style="margin-top: 0; margin-bottom: 16px;">
+              <div class="score-circle" id="ai-res-confidence-circle">--%</div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                  <span id="ai-res-severity-tag" class="badge badge-danger">--</span>
+                  <span id="ai-res-crop-tag" class="badge badge-info">--</span>
+                </div>
+                <div id="ai-res-disease-name" style="font-size: 19px; font-weight: 800; color: var(--text-main);">--</div>
+                <div id="ai-res-raw-class" style="font-size: 12px; color: var(--text-muted);">Model Confidence: <strong id="ai-res-confidence-text">--%</strong></div>
+              </div>
+            </div>
+
+            <!-- Top 5 Predictions Breakdown -->
+            <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+              <strong style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 10px;">
+                <i class="fas fa-list-ol" style="color: var(--primary);"></i> Top 5 Model Predictions
+              </strong>
+              <div id="ai-top5-container" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Advisory Disease Info: Symptoms & Causes -->
+            <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <strong style="color: #9a3412; font-size: 14px;"><i class="fas fa-notes-medical"></i> Symptoms &amp; Causes</strong>
+                <span class="badge badge-warning" style="font-size: 10px;">Agronomic Advisory</span>
+              </div>
+              <div style="font-size: 13px; color: #7c2d12; line-height: 1.5;">
+                <p style="margin-bottom: 6px;"><strong>Symptoms:</strong> <span id="ai-res-symptoms">--</span></p>
+                <p style="margin: 0;"><strong>Causes:</strong> <span id="ai-res-causes">--</span></p>
+              </div>
+            </div>
+
+            <!-- Advisory Treatment & Prevention -->
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <strong style="color: #1e40af; font-size: 14px;"><i class="fas fa-shield-virus"></i> Treatment &amp; Prevention</strong>
+                <span class="badge badge-info" style="font-size: 10px;">Advisory</span>
+              </div>
+              <div style="font-size: 13px; color: #1e3a8a; line-height: 1.5;">
+                <p style="margin-bottom: 6px;"><strong>Treatment:</strong> <span id="ai-res-treatment">--</span></p>
+                <p style="margin: 0;"><strong>Prevention:</strong> <span id="ai-res-prevention">--</span></p>
+              </div>
+            </div>
+
+            <!-- Advisory Fertilizer Recommendations -->
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <strong style="color: #166534; font-size: 14px;"><i class="fas fa-prescription"></i> Recommended Fertilizers &amp; Nutrition</strong>
+                <span class="badge badge-success" style="font-size: 10px;">Advisory</span>
+              </div>
+              <div id="ai-res-fertilizers-container" style="font-size: 13px; color: #14532d; line-height: 1.5;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Idle Placeholder -->
+          <div id="ai-idle-placeholder" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <div style="width: 70px; height: 70px; border-radius: 50%; background: var(--bg-page); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--primary);">
+              <i class="fas fa-microscope" style="font-size: 32px;"></i>
+            </div>
+            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Swin Transformer Plant Pathology Ready</h4>
+            <p style="font-size: 13px; color: var(--text-muted); max-width: 380px; margin: 0 auto;">
+              Upload a plant leaf image (Apple, Corn, Grape, Potato, or Tomato) on the left and click <strong>Run AI Disease Classification</strong> to receive real-time model predictions and advisory guidance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 9: IoT MONITORING (ORIGINAL DASHBOARD 100% PRESERVED)     -->
+    <!-- ============================================================== -->
+    <section id="view-iot-monitoring" class="view-section">
+      <div class="iot-container">
+        <div class="iot-header">
+          <h2><i class="fas fa-leaf"></i> CropMind IoT Monitoring and Sensor Telemetry</h2>
+          <div style="display: flex; gap: 12px;">
+            <a href="/api/export" class="btn btn-export"
+              style="background: rgba(255, 255, 255, 0.1); color: #ffffff; padding: 8px 16px; border-radius: 10px; text-decoration: none; border: 1px solid rgba(0, 229, 255, 0.3); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fas fa-file-csv"></i> Export CSV
+            </a>
+            <button onclick="triggerSellYourHarvest()" class="btn-sell-harvest">
+              <i class="fas fa-store"></i> Sell Harvest
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Live Telemetry Gauge Cards -->
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-thermometer-half"></i></div>
+            <h3>Temperature</h3>
+            <div id="temp-data" class="value">--°C</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-tint"></i></div>
+            <h3>Humidity</h3>
+            <div id="hum-data" class="value">--%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-seedling"></i></div>
+            <h3>Soil Moisture</h3>
+            <div id="soil-data" class="value">--%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-cloud-showers-heavy"></i></div>
+            <h3>Rain Status</h3>
+            <div id="rain-data" class="value">--</div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Crop Info & 5-Day Forecast -->
+        <div class="middle-row">
+          <div class="panel">
+            <h2><i class="fas fa-seedling"></i> Crop Info & Guide</h2>
+            <div class="reco-item">
+              <span class="reco-label">Watering Guide</span>
+              <div id="reco-text" class="reco-value">Awaiting sensor data...</div>
+            </div>
+            <div class="reco-item">
+              <span class="reco-label">Recommended Crop</span>
+              <div id="crop-text" class="reco-value">Calculating ideal crop...</div>
+            </div>
+            <div class="reco-item">
+              <span class="reco-label">Health Risk Assessment</span>
+              <div id="disease-text" class="reco-value">Monitoring environment...</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2><i class="fas fa-cloud-sun"></i> 5-Day Forecast</h2>
+            <div style="margin-bottom: 14px; font-size: 13px; color: #94a3b8;">
+              24h Rain Chance: <span id="rain-chance-data" style="color: #00e5ff; font-weight: 700;">FETCHING...</span>
+            </div>
+            <div class="forecast-table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Conditions</th>
+                    <th>Range</th>
+                    <th>Rain %</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-table-body">
+                  <tr>
+                    <td colspan="4" style="text-align: center;">Loading weather data...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Chart Panel -->
+        <div class="chart-panel">
+          <h2><i class="fas fa-chart-line"></i> Real-time Sensor Trends</h2>
+          <div class="chart-container">
+            <canvas id="sensorChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 10: FPO MANAGEMENT MODULE                                 -->
+    <!-- ============================================================== -->
+    <section id="view-fpo" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-users"></i> Farmer Producer Organization (FPO) Hub</h2>
+          <p class="section-subtitle">Aggregate produce from member farmers, pool bulk lots, and negotiate institutional
+            trade</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-fpo-add-member')">
+          <i class="fas fa-user-plus"></i> Enroll Member Farmer
+        </button>
+      </div>
+
+      <div class="ui-card" style="margin-bottom: 24px; background: linear-gradient(135deg, #f0fdf4, #ffffff);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: gap: 14px;">
+          <div>
+            <span class="badge badge-warning">Certified FPO</span>
+            <h2 id="fpo-name-display"
+              style="font-size: 22px; font-weight: 800; color: var(--primary); margin: 6px 0 2px;">Sahyadri Kisan
+              Farmers Producer Company</h2>
+            <p id="fpo-reg-display" style="font-size: 13px; color: var(--text-muted);">Reg: FPO-MH-2023-8874 | Nashik,
+              Maharashtra</p>
+          </div>
+          <div style="display: flex; gap: 20px;">
+            <div style="text-align: right;">
+              <span
+                style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Enrolled
+                Farmers</span>
+              <div id="fpo-total-members" style="font-size: 24px; font-weight: 900; color: var(--primary);">240</div>
+            </div>
+            <div style="text-align: right;">
+              <span
+                style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Collective
+                Stock</span>
+              <div id="fpo-total-stock" style="font-size: 24px; font-weight: 900; color: var(--secondary-dark);">670 Qtl
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FPO Bulk Produce Lots -->
+      <div class="data-table-container" style="margin-bottom: 30px;">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-layer-group"></i>
+            Aggregated FPO Marketplace Listings</h3>
+          <button class="btn-primary" style="font-size: 12px; padding: 6px 12px;"
+            onclick="openModal('modal-add-produce')">
+            <i class="fas fa-plus"></i> Create Collective Listing
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Crop Lot</th>
+                <th>Aggregated Quantity</th>
+                <th>Unit Price</th>
+                <th>Farm Aggregation Source</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="fpo-listings-table-body">
+              <tr>
+                <td colspan="5" style="text-align: center;">Loading FPO listings...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Member Farmers Table -->
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-address-book"></i>
+            Associated Member Farmers</h3>
+          <span style="font-size: 13px; color: var(--text-muted);">Directly enrolled with land records and crop
+            history</span>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Farmer Name</th>
+                <th>Contact</th>
+                <th>Village / Block</th>
+                <th>Land Holding</th>
+                <th>Primary Harvest</th>
+                <th>Joined Date</th>
+              </tr>
+            </thead>
+            <tbody id="fpo-members-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading member farmers...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 11: ADMIN DASHBOARD                                       -->
+    <!-- ============================================================== -->
+    <section id="view-admin" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fas fa-shield-alt"></i> Platform Administration & Governance</h2>
+          <p class="section-subtitle">Manage registered users, moderate product listings, and review platform GMV
+            metrics</p>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fas fa-users"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="admin-total-farmers">--</div>
+            <div class="kpi-label">Registered Farmers</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i class="fas fa-shopping-cart"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="admin-total-buyers">--</div>
+            <div class="kpi-label">Agri Buyers & Mills</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i class="fas fa-handshake"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="admin-total-fpos">--</div>
+            <div class="kpi-label">Registered FPOs</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="kpi-details">
+            <div class="kpi-num" id="admin-gmv">--</div>
+            <div class="kpi-label">Platform GMV Value</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-container">
+        <div class="table-header-bar">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);"><i class="fas fa-user-cog"></i> User
+            Management & Verification</h3>
+          <span style="font-size: 13px; color: var(--text-muted);">Verify accounts to award verified badge</span>
+        </div>
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>User Full Name</th>
+                <th>Role</th>
+                <th>Location</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================== -->
+  <!-- MODALS                                                         -->
+  <!-- ============================================================== -->
+
+  <!-- 1. Checkout / Buy Now Modal -->
+  <div id="modal-checkout" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-shopping-bag" style="color: var(--primary);"></i> Place Agricultural
+          Purchase Order</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="checkout-form">
+        <div class="modal-body">
+          <div style="background: var(--bg-page); padding: 14px; border-radius: var(--radius-md); margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 id="checkout-crop-name" style="font-size: 16px; font-weight: 800; color: var(--text-main);">--</h4>
+                <div style="font-size: 12px; color: var(--text-muted);">Seller: <span
+                    id="checkout-seller-name">--</span></div>
+              </div>
+              <div id="checkout-unit-price" style="font-size: 16px; font-weight: 800; color: var(--primary);">--</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Order Quantity</label>
+            <input type="number" id="checkout-qty-input" class="form-input" min="1" step="0.5" required>
+            <span id="checkout-max-qty"
+              style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Delivery Destination Warehouse / Plant Address</label>
+            <textarea id="checkout-address-input" class="form-textarea" rows="2" required
+              placeholder="Full delivery address, Mandi gate, or warehouse cluster..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <select id="checkout-payment-method" class="form-select">
+              <option value="Cash on Delivery / Offline Payment">Cash on Delivery / Offline Settlement</option>
+              <option value="Direct Bank Transfer / NEFT (Demo)">Direct Bank Transfer / NEFT (Demo)</option>
+              <option value="CropMind Escrow Account (Demo)">CropMind Escrow Protection (Demo)</option>
+            </select>
+            <span style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: block;">Demo payment
+              workflow clearly labelled without live charges.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Procurement Notes / Batch Specs</label>
+            <input type="text" id="checkout-notes-input" class="form-input"
+              placeholder="e.g. Moisture test certificate requested at gate...">
+          </div>
+
+          <!-- Total Calculation breakdown -->
+          <div style="border-top: 1px solid var(--border); padding-top: 14px; font-size: 13px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span>Subtotal:</span>
+              <strong id="checkout-subtotal">₹0</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span>Est. Farm Gate Logistics & Loading:</span>
+              <strong id="checkout-logistics-fee">₹0</strong>
+            </div>
+            <div
+              style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: var(--primary); border-top: 1px dashed var(--border); padding-top: 8px;">
+              <span>Total Payable:</span>
+              <span id="checkout-total-val">₹0</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-check-circle"></i> Confirm & Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Product Detail Modal -->
+  <div id="modal-product-detail" class="modal-overlay">
+    <div class="modal-container" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-info-circle" style="color: var(--primary);"></i> Agricultural Produce
+          Specification</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-product-detail-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Add New Produce Modal -->
+  <div id="modal-add-produce" class="modal-overlay">
+    <div class="modal-container" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-plus-circle" style="color: var(--primary);"></i> Add Produce to
+          CropMind Marketplace</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="add-produce-form">
+        <div class="modal-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Crop Name *</label>
+              <input type="text" id="prod-crop-name" class="form-input" required
+                placeholder="e.g. Sharbati Wheat, Basmati Rice">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="prod-category" class="form-select" required>
+                <option value="Cereals & Grains">Cereals & Grains</option>
+                <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+                <option value="Oilseeds">Oilseeds</option>
+                <option value="Cash Crops">Cash Crops</option>
+                <option value="Pulses">Pulses</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Variety</label>
+              <input type="text" id="prod-variety" class="form-input" placeholder="e.g. C-306 Sharbati, Pusa 1121">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quality Grade</label>
+              <select id="prod-grade" class="form-select">
+                <option value="Grade A">Grade A Standard</option>
+                <option value="Premium Export">Premium Export Grade</option>
+                <option value="Grade B">Grade B Commercial</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label class="form-label">Available Quantity *</label>
+              <input type="number" id="prod-qty" class="form-input" min="1" step="0.5" required placeholder="50">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Unit *</label>
+              <select id="prod-unit" class="form-select">
+                <option value="quintal">Quintal (100 kg)</option>
+                <option value="tonnes">Metric Tonnes</option>
+                <option value="kg">Kilograms (kg)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Price per Unit (₹) *</label>
+              <input type="number" id="prod-price" class="form-input" min="1" required placeholder="2650">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Harvest Date</label>
+              <input type="date" id="prod-harvest-date" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expected Delivery / Dispatch Date</label>
+              <input type="date" id="prod-delivery-date" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Farming Method</label>
+              <select id="prod-farming-method" class="form-select">
+                <option value="Conventional">Conventional</option>
+                <option value="Organic">Organic Certified</option>
+                <option value="Natural Farming">Zero Budget Natural Farming</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pickup Location (Farm / Mandi Yard) *</label>
+              <input type="text" id="prod-pickup-loc" class="form-input" required
+                placeholder="e.g. Anand Mandi Yard, Gujarat">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Produce Description</label>
+            <textarea id="prod-description" class="form-textarea" rows="2"
+              placeholder="Quality details, moisture percentage, packaging type..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-check-circle"></i> Publish Produce Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Visual Order Tracking Modal -->
+  <div id="modal-order-tracking" class="modal-overlay">
+    <div class="modal-container" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-truck" style="color: var(--primary);"></i> Farm-to-Market Supply Chain
+          Tracking</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-order-tracking-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Tax Invoice Modal -->
+  <div id="modal-invoice" class="modal-overlay">
+    <div class="modal-container" style="max-width: 740px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-file-invoice" style="color: var(--primary);"></i> CropMind Order
+          Invoice</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-invoice-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Bulk Purchase Request Modal -->
+  <div id="modal-bulk-request" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-bullhorn" style="color: var(--primary);"></i> Broadcast Bulk Purchase
+          Requirement</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="bulk-request-form">
+        <div class="modal-body">
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+            Broadcast wholesale requirements (e.g. 500 quintals) directly to hundreds of verified farmers and FPOs.
+          </p>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Required Crop *</label>
+              <input type="text" id="bulk-crop-name" class="form-input" required
+                placeholder="e.g. Milling Wheat, Red Onion">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Required Quantity *</label>
+              <input type="number" id="bulk-qty" class="form-input" min="10" required placeholder="500">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Unit</label>
+              <select id="bulk-unit" class="form-select">
+                <option value="quintal">Quintal</option>
+                <option value="tonnes">Metric Tonnes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Price per Unit (₹)</label>
+              <input type="number" id="bulk-target-price" class="form-input" placeholder="e.g. 2550">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Delivery Destination *</label>
+            <input type="text" id="bulk-location" class="form-input" required
+              placeholder="e.g. Apex Flour Mills, Ghaziabad NCR">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Required By Date</label>
+            <input type="date" id="bulk-date" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quality Requirements & Specifications</label>
+            <textarea id="bulk-notes" class="form-textarea" rows="2"
+              placeholder="Moisture tolerance, packaging preference, FPO quotes preferred..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-bullhorn"></i> Broadcast Requirement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. FPO Add Member Modal -->
+  <div id="modal-fpo-add-member" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-user-plus" style="color: var(--primary);"></i> Enroll Member Farmer in
+          FPO</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="fpo-add-member-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Farmer Full Name *</label>
+            <input type="text" id="fpo-mem-name" class="form-input" required placeholder="e.g. Farmer XYZ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Phone *</label>
+            <input type="text" id="fpo-mem-phone" class="form-input" required placeholder="+91 98221 00000">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Village / District</label>
+              <input type="text" id="fpo-mem-village" class="form-input" placeholder="Dindori, Nashik">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Land Size (Acres)</label>
+              <input type="number" id="fpo-mem-land" class="form-input" step="0.5" placeholder="6.5">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Primary Crops</label>
+            <input type="text" id="fpo-mem-crops" class="form-input" placeholder="e.g. Tomatoes, Grapes, Onions">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Inquiry Modal -->
+  <div id="modal-inquiry" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-envelope" style="color: var(--primary);"></i> Purchase Inquiry & Price
+          Negotiation</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form
+        onsubmit="event.preventDefault(); showToast('Inquiry message delivered to farmer seller inbox!'); closeModal('modal-inquiry');">
+        <div class="modal-body">
+          <input type="hidden" id="inquiry-prod-id">
+          <h4 id="inquiry-crop-title"
+            style="font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">--</h4>
+          <div class="form-group">
+            <label class="form-label">Your Proposed Price per Unit (₹)</label>
+            <input type="number" class="form-input" placeholder="Offer your counter-price...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message / Inquiry Details</label>
+            <textarea class="form-textarea" rows="3" required
+              placeholder="Inquire about minimum lot size, moisture content, or delivery scheduling..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Send Inquiry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Password Modal -->
+  <div id="modal-admin-pass" class="modal-overlay">
+    <div class="modal-container" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-shield-alt" style="color: var(--primary);"></i> Admin Access Required</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <form id="admin-pass-form">
+        <div class="modal-body">
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+            Enter the administrator passcode to open the CropMind Admin Dashboard.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Admin Password</label>
+            <input type="password" id="admin-pass-input" class="form-input" placeholder="Enter password" required autocomplete="off">
+          </div>
+          <div id="admin-pass-error" style="display: none; color: #ef4444; font-size: 12px; font-weight: 600; margin-top: 6px;">
+            Incorrect password. Please try again.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-unlock"></i> Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Website Footer -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <div class="brand-icon" style="width: 36px; height: 36px; font-size: 18px;"><i class="fas fa-seedling"></i>
+          </div>
+          <h3 style="font-size: 18px; color: #ffffff; font-weight: 800;">CropMind</h3>
+        </div>
+        <p style="font-size: 13px; line-height: 1.6; color: #94a3b8; margin-bottom: 14px;">
+          Empowering agricultural trade through real-time IoT microclimate intelligence, neural plant disease
+          diagnostics, and transparent farm-to-market supply chain logistics.
+        </p>
+        <div style="font-size: 12px; color: #64748b;">
+          Tagline: "From Farm to Market. Better Connections. Better Opportunities."
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a data-view="home">Home</a></li>
+          <li><a data-view="marketplace">CropMind Marketplace</a></li>
+          <li><a data-view="my-farm">Farmer Dashboard</a></li>
+          <li><a data-view="orders">Orders & Invoices</a></li>
+          <li><a data-view="logistics">Logistics Network</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Intelligence</h4>
+        <ul>
+          <li><a data-view="ai-crop-advisory">AI Crop Advisory</a></li>
+          <li><a data-view="disease-detection">Disease Detection</a></li>
+          <li><a data-view="iot-monitoring">IoT Telemetry</a></li>
+          <li><a data-view="market-prices">Mandi Price Feed</a></li>
+          <li><a data-view="fpo">FPO Management</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Farmer Support</h4>
+        <ul>
+          <li><a href="javascript:void(0)">AI Crop Advisory Guide</a></li>
+          <li><a href="javascript:void(0)">Soil Health Card Guidance</a></li>
+          <li><a href="javascript:void(0)">Disease Treatment Protocols</a></li>
+          <li><a href="javascript:void(0)">Cold Chain Guidelines</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; 2026 CropMind. All rights reserved.</div>
+      <div>
+        <a data-view="admin" style="color: #64748b; margin-right: 16px;">Platform Admin</a>
+        <a href="/api/export" style="color: #64748b;">Telemetry CSV</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+  <script src="agriconnect.js"></script>
+
+  <!-- Auth Check fallback script -->
+  <script>
+    if (!localStorage.getItem('agri_token')) {
+      // In demo mode if no token, automatically assign demo farmer token
+      localStorage.setItem('agri_token', 'fake-jwt-token-3');
+    }
+  </script>
+</body>
+
+</html>

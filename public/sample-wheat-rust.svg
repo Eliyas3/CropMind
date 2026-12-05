@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="wheatBladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="50%" stop-color="#65a30d"/>
+      <stop offset="100%" stop-color="#4d7c0f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="500" height="500" fill="#0f172a" rx="16"/>
+
+  <!-- Wheat blade shape -->
+  <path d="M 230 480 Q 235 250 250 40 Q 265 250 270 480 Z" fill="url(#wheatBladeGrad)" stroke="#3f6212" stroke-width="2"/>
+  <path d="M 250 40 L 250 480" stroke="#bef264" stroke-width="2" opacity="0.6"/>
+
+  <!-- Rust pustules (Puccinia striiformis stripes) -->
+  <g fill="#ea580c" opacity="0.95">
+    <!-- Stripe 1 -->
+    <rect x="238" y="140" width="5" height="18" rx="2"/>
+    <rect x="238" y="165" width="5" height="24" rx="2"/>
+    <rect x="238" y="196" width="5" height="15" rx="2"/>
+    
+    <!-- Stripe 2 -->
+    <rect x="246" y="210" width="6" height="30" rx="2"/>
+    <rect x="246" y="248" width="6" height="20" rx="2"/>
+    <rect x="246" y="275" width="6" height="35" rx="2"/>
+    
+    <!-- Stripe 3 -->
+    <rect x="256" y="170" width="5" height="22" rx="2"/>
+    <rect x="256" y="200" width="5" height="28" rx="2"/>
+    <rect x="256" y="235" width="5" height="18" rx="2"/>
+  </g>
+
+  <g transform="translate(20, 30)">
+    <rect width="180" height="26" rx="6" fill="rgba(15, 23, 42, 0.85)" stroke="#ea580c" stroke-width="1.5"/>
+    <text x="12" y="17" fill="#fdba74" font-family="Outfit, sans-serif" font-size="11" font-weight="bold">🌾 Wheat Stripe Rust Foliage</text>
+  </g>
+</svg>
