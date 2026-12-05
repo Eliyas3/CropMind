@@ -46,13 +46,14 @@ function getHttpClient(urlObj) {
 
 /** Call a Hugging Face Gradio Space via /gradio_api/upload + /gradio_api/call/predict */
 async function callGradioSpace(imageBuffer, originalname, mimetype) {
+  const authHeaders = process.env.HF_TOKEN ? { Authorization: `Bearer ${process.env.HF_TOKEN}` } : {};
   const form = new FormData();
   form.append('files', imageBuffer, { filename: originalname, contentType: mimetype });
 
   const uploadRes = await fetch(`${AI_BASE_URL}/gradio_api/upload`, {
     method: 'POST',
     body: form.getBuffer(),
-    headers: form.getHeaders()
+    headers: { ...form.getHeaders(), ...authHeaders }
   });
   if (!uploadRes.ok) throw new Error(`Gradio upload failed (${uploadRes.status})`);
   const uploadedPaths = await uploadRes.json();
@@ -60,13 +61,13 @@ async function callGradioSpace(imageBuffer, originalname, mimetype) {
 
   const callRes = await fetch(`${AI_BASE_URL}/gradio_api/call/predict`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify({ data: [{ path: filePath, meta: { _type: 'gradio.FileData' } }] })
   });
   if (!callRes.ok) throw new Error(`Gradio call failed (${callRes.status})`);
   const { event_id } = await callRes.json();
 
-  const sseRes = await fetch(`${AI_BASE_URL}/gradio_api/call/predict/${event_id}`);
+  const sseRes = await fetch(`${AI_BASE_URL}/gradio_api/call/predict/${event_id}`, { headers: authHeaders });
   const sseText = await sseRes.text();
   const dataLine = sseText.split('\n').reverse().find(l => l.startsWith('data: '));
   if (!dataLine) throw new Error('No prediction data returned from Gradio Space');
